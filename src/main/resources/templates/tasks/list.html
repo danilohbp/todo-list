@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-br">
+<head>
+  <meta charset="UTF-8"/>
+  <title>TODO List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-dark mb-4">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/tasks">TODO List</a>
+  </div>
+</nav>
+
+<div class="container">
+  <!-- Filtros -->
+  <form class="row g-2 mb-3" method="get" th:action="@{/tasks}">
+    <div class="col-md-6">
+      <input class="form-control" type="text" name="q" placeholder="Buscar por título"
+             th:value="${q}">
+    </div>
+    <div class="col-md-4">
+      <select class="form-select" name="status">
+        <option th:value="${null}" th:selected="${status == null}">Todos</option>
+        <option th:each="st : ${statuses}"
+                th:value="${st}" th:text="${st}"
+                th:selected="${status == st}"></option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button class="btn btn-primary" type="submit">Filtrar</button>
+    </div>
+  </form>
+
+  <!-- Form de criação -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <form th:action="@{/tasks}" method="post" th:object="${taskForm}" class="row g-2">
+        <div class="col-md-4">
+          <input th:field="*{title}" class="form-control" placeholder="Título" required maxlength="120">
+        </div>
+        <div class="col-md-6">
+          <input th:field="*{description}" class="form-control" placeholder="Descrição (opcional)">
+        </div>
+        <div class="col-md-2">
+          <input th:field="*{dueDate}" type="date" class="form-control" placeholder="Prazo">
+        </div>
+        <div class="col-12 d-grid mt-2">
+          <button class="btn btn-success" type="submit">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lista -->
+  <div class="list-group">
+    <div class="list-group-item d-flex justify-content-between align-items-start"
+         th:each="t : ${tasks}">
+      <div class="ms-2 me-auto">
+        <div class="fw-bold" th:text="${t.title}">Título</div>
+        <small th:text="${t.description}">descrição</small><br/>
+        <small th:if="${t.dueDate != null}">Prazo: <span th:text="${#temporals.format(t.dueDate, 'dd/MM/yyyy')}"></span></small>
+      </div>
+      <span class="badge rounded-pill"
+            th:text="${t.status}"
+            th:classappend="${t.status.name()=='DONE' ? ' text-bg-success' :
+                            (t.status.name()=='IN_PROGRESS' ? ' text-bg-warning':' text-bg-secondary')}">
+      </span>
+      <form th:action="@{'/tasks/' + ${t.id} + '/toggle'}" method="post" class="ms-2">
+        <button class="btn btn-outline-primary btn-sm" type="submit"
+                th:text="${t.status.name()=='DONE' ? 'Reabrir' : 'Concluir'}">Concluir</button>
+      </form>
+      <form th:action="@{'/tasks/' + ${t.id} + '/delete'}" method="post" class="ms-2">
+        <button class="btn btn-outline-danger btn-sm" type="submit">Excluir</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Paginação simples -->
+  <nav class="mt-3" th:if="${page.totalPages > 1}">
+    <ul class="pagination">
+      <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+        <a class="page-link" th:href="@{/tasks(page=${page.number-1}, q=${q}, status=${status})}">Anterior</a>
+      </li>
+      <li class="page-item disabled">
+        <span class="page-link" th:text="'Página ' + ${page.number+1} + ' de ' + ${page.totalPages}">Página</span>
+      </li>
+      <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+        <a class="page-link" th:href="@{/tasks(page=${page.number+1}, q=${q}, status=${status})}">Próxima</a>
+      </li>
+    </ul>
+  </nav>
+</div>
+</body>
+</html>
