@@ -9,13 +9,13 @@ A aplicação segue o padrão **Controller → Service → Repository**, onde:
 - O **Service** contém a lógica de negócio.
 - O **Repository** acessa o banco de dados.
 
-![Arquitetura](docs/arquitetura.png)
+![Arquitetura](docs/images/arquitetura.png)
 
 ## Tela Inicial
 
 A aplicação possui uma interface web responsiva para gerenciar tarefas:
 
-![Tela Inicial](docs/view.png)
+![Tela Inicial](docs/images/view.png)
 
 ## Tecnologias Utilizadas
 - Java 17+
